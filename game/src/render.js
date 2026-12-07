@@ -775,11 +775,12 @@ function drawHotspots(ctx, state, hover) {
     ctx.beginPath();
     ctx.arc(hotspot.x, hotspot.y, 12 * pulse, 0, Math.PI * 2);
     ctx.stroke();
-    // Label pill above the dot.
+    // Label pill above the dot; when dialogue is open, keep the pill clear of the box.
     ctx.font = `600 15px ${FONT_UI}`;
     const w = ctx.measureText(hotspot.label).width + 22;
     const lx = Math.max(8, Math.min(W - w - 8, hotspot.x - w / 2));
-    const ly = hotspot.y - hotspot.r - 34;
+    let ly = hotspot.y - hotspot.r - 34;
+    if (state.dialogue) ly = Math.min(ly, DIALOG.y - 32);
     ctx.fillStyle = 'rgba(20, 14, 22, 0.88)';
     rr(ctx, lx, ly, w, 26, 13);
     ctx.fill();
@@ -833,8 +834,9 @@ function drawStrip(ctx, state, hover) {
   ctx.fillRect(0, STRIP.y, W, STRIP.height);
   ctx.fillStyle = '#2b1d2e';
   ctx.fillRect(0, STRIP.y, W, 3);
-  // Scene name, left of the verb buttons? No — scene name sits above the strip's left.
-  text(ctx, SCENES[state.scene].title, 24, STRIP.y - 12, `bold 15px ${FONT_UI}`, PALETTE.inkDim);
+  // Scene name, left of the verb buttons — hidden while dialogue is open, since the
+  // dialogue box covers exactly that corner.
+  if (!state.dialogue) text(ctx, SCENES[state.scene].title, 24, STRIP.y - 12, `bold 15px ${FONT_UI}`, PALETTE.inkDim);
   // Verb buttons.
   for (const button of verbButtons()) {
     const active = state.verb === button.verb;
@@ -1030,7 +1032,10 @@ function drawEnding(ctx, state) {
 function drawTitle(ctx, state) {
   if (state.ended) return;
   text(ctx, SCENES[state.scene].title, 24, 36, `bold 24px ${FONT}`, PALETTE.ink);
-  text(ctx, SCENES[state.scene].subtitle, 24, 60, `italic 15px ${FONT}`, PALETTE.inkDim);
+  const subtitle = state.scene === 'lamp' && state.flags.lampLit
+    ? 'The great lens burns bright — the beam sweeps the sea'
+    : SCENES[state.scene].subtitle;
+  text(ctx, subtitle, 24, 60, `italic 15px ${FONT}`, PALETTE.inkDim);
 }
 
 export { DIALOGUE };
